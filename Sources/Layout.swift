@@ -51,6 +51,8 @@ enum BallColor {
         Swatch(name: "짙은 남색", r: 0.18, g: 0.19, b: 0.57),
         Swatch(name: "보라",      r: 0.69, g: 0.38, b: 0.91),
         Swatch(name: "짙은 보라", r: 0.47, g: 0.18, b: 0.72),
+        Swatch(name: "하양",      r: 1.00, g: 1.00, b: 1.00),
+        Swatch(name: "검정",      r: 0.00, g: 0.00, b: 0.00),
     ]
 
     static func swatch(_ i: Int) -> Swatch { all[(0..<all.count).contains(i) ? i : 0] }

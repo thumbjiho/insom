@@ -93,8 +93,8 @@ p{margin:6px 0 0;color:var(--dim)}
 </main>
 <script>
 {
-  // 앱과 같은 14색. 들어올 때마다 하나를 고른다
-  const colors = ['#eb3333','#b31f29','#ff8c26','#d65e0f','#ffd440','#dba300','#8cd94d','#29944d','#40a8f5','#1f5ed1','#5c5ee0','#2e3091','#b061e8','#782eb8'];
+  // 앱과 같은 16색(하양·검정 포함). 들어올 때마다 하나를 고른다
+  const colors = ['#eb3333','#b31f29','#ff8c26','#d65e0f','#ffd440','#dba300','#8cd94d','#29944d','#40a8f5','#1f5ed1','#5c5ee0','#2e3091','#b061e8','#782eb8','#ffffff','#000000'];
   document.documentElement.style.setProperty('--c', colors[Math.floor(Math.random() * colors.length)]);
 
   const screen = document.getElementById('screen');

@@ -43,11 +43,11 @@ struct SettingsView: View {
             .pickerStyle(.segmented)
 
             LabeledContent("공 색상") {
-                // 위 줄은 밝은 색, 아래 줄은 짙은 색
+                // 위 줄은 밝은 색, 아래 줄은 짙은 색. 마지막 칸은 하양과 검정
                 VStack(alignment: .leading, spacing: 6) {
                     ForEach(0..<2, id: \.self) { row in
                         HStack(spacing: 6) {
-                            ForEach(0..<7, id: \.self) { col in
+                            ForEach(0..<8, id: \.self) { col in
                                 swatchButton(col * 2 + row)
                             }
                         }
@@ -77,6 +77,8 @@ struct SettingsView: View {
             Circle()
                 .fill(Color(red: c.r, green: c.g, blue: c.b))
                 .frame(width: 20, height: 20)
+                // 하양·검정이 설정 창 바탕에 묻히지 않도록 얇은 테두리
+                .overlay(Circle().strokeBorder(Color.primary.opacity(0.18), lineWidth: 0.5))
                 .overlay(Circle().stroke(Color.primary, lineWidth: ballColor == i ? 2 : 0).padding(-3))
                 .padding(3)
                 .contentShape(Circle())
