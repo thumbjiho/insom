@@ -24,7 +24,7 @@ main{--pad:clamp(16px,6dvh,72px);--gap:clamp(14px,4dvh,48px);
 /* 상징적인 맥북: 배경화면과 노치만 */
 /* 너비는 화면 폭, 860px, 그리고 글자 영역을 뺀 남은 높이(16:10) 중 가장 작은 값 */
 .screen{position:relative;flex:none;container-type:inline-size;width:min(100%,860px,calc((100dvh - var(--pad) * 1.4 - var(--gap) - 220px) * 1.6));aspect-ratio:16/10;border-radius:clamp(10px,1.6vw,18px);overflow:hidden;cursor:pointer;
-  background:#0f1a26 url(wallpaper.jpg) center top/cover}
+  background:#9fb6b6 url(wallpaper.jpg) center top/cover}
 /* 노치: 화면이 잘려 나간 자리라 페이지 바탕색이 비친다. 양쪽 위 모서리는 안으로 둥글게 이어진다 */
 .notch{--r:clamp(4px,.7cqi,7px);position:absolute;top:0;left:50%;translate:-50% 0;width:14%;height:4.2%;background:var(--bg);border-radius:0 0 clamp(6px,1.2cqi,12px) clamp(6px,1.2cqi,12px);z-index:5}
 .notch::before,.notch::after{content:"";position:absolute;top:0;width:var(--r);height:var(--r)}
