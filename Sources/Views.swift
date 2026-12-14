@@ -15,8 +15,9 @@ struct ToggleButton: View {
     var tint: Color = ToggleButton.red
     /// 은은한 일렁거림. 끄면 글로우가 멈춰 있어 그리기 부담이 없다.
     var breathing = true
+    /// 마우스가 공 위에 있는지. 숨은 창에서는 macOS의 호버 신호가 빠지므로 바깥에서 마우스 위치로 판정해 넘긴다.
+    var hovering = false
     let action: () -> Void
-    @State private var hovering = false
 
     static let red = Color(red: 0.92, green: 0.20, blue: 0.20)
 
@@ -60,7 +61,6 @@ struct ToggleButton: View {
             .contentShape(Circle())
         }
         .buttonStyle(PressStyle())
-        .onHover { hovering = $0 }
         .animation(.easeOut(duration: 0.3), value: isOn)
         .animation(.easeOut(duration: 0.15), value: hovering)
     }
@@ -77,6 +77,9 @@ struct ContentView: View {
     @AppStorage("ui.breathing") private var breathing = true
     @State private var dragging = false
     @State private var hoveringWindow = false
+    @State private var hoveringBall = false
+    /// 창 안에서 공이 차지하는 자리(창 왼쪽 위 기준)
+    @State private var ballFrame: CGRect = .zero
     @State private var window: NSWindow?
     @StateObject private var drag = WindowDragState()
 
@@ -91,10 +94,16 @@ struct ContentView: View {
             .padding(.bottom, WindowLayout.pinGap)
 
             // 끄는 동안에는 일렁임을 멈춰 창이 부드럽게 따라오게 한다
-            ToggleButton(isOn: blocker.isOn, diameter: ballStep.ball, tint: tint, breathing: breathing && !dragging) {
+            ToggleButton(isOn: blocker.isOn, diameter: ballStep.ball, tint: tint, breathing: breathing && !dragging,
+                         hovering: hoveringBall && !dragging) {
                 guard !drag.moved else { return }
                 blocker.toggle()
             }
+            .background(GeometryReader { g in
+                Color.clear
+                    .onAppear { ballFrame = g.frame(in: .global) }
+                    .onChange(of: g.frame(in: .global)) { ballFrame = g.frame(in: .global) }
+            })
             .padding(.bottom, WindowLayout.textGap)
 
             TimelineView(.periodic(from: .now, by: 1)) { context in
@@ -120,6 +129,14 @@ struct ContentView: View {
             guard let window, window.isVisible else { return }
             let inside = window.frame.contains(NSEvent.mouseLocation)
             if inside != hoveringWindow { hoveringWindow = inside }
+            // 공 호버도 같은 방식으로: 창 안 마우스 위치를 왼쪽 위 기준으로 바꿔 공(원) 안에 있는지 본다
+            var onBall = false
+            if inside, let height = window.contentView?.bounds.height, ballFrame.width > 0 {
+                let p = window.mouseLocationOutsideOfEventStream
+                let dx = p.x - ballFrame.midX, dy = (height - p.y) - ballFrame.midY
+                onBall = dx * dx + dy * dy <= pow(ballFrame.width / 2, 2)
+            }
+            if onBall != hoveringBall { hoveringBall = onBall }
         }
         .onChange(of: pinned) { applyPin() }
         .onChange(of: window) { applyPin(); applyChrome() }
