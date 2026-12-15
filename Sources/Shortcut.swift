@@ -19,10 +19,11 @@ final class ShortcutStore: ObservableObject {
 
     init() {
         let d = UserDefaults.standard
-        if let display = d.string(forKey: "shortcut.display") {
-            shortcut = Shortcut(keyCode: UInt32(d.integer(forKey: "shortcut.keyCode")),
-                                modifiers: UInt32(d.integer(forKey: "shortcut.modifiers")),
-                                display: display)
+        if d.string(forKey: "shortcut.display") != nil {
+            // 표시 글자는 키 코드에서 다시 만든다. 예전에 한글 입력 상태로 저장된 "ㅇ"도 "D"로 보인다
+            let code = UInt32(d.integer(forKey: "shortcut.keyCode"))
+            let mods = UInt32(d.integer(forKey: "shortcut.modifiers"))
+            shortcut = Shortcut(keyCode: code, modifiers: mods, display: Self.symbols(mods) + Self.keyName(code))
         }
         ShortcutStore.current = self
         var spec = EventTypeSpec(eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
@@ -57,18 +58,28 @@ final class ShortcutStore: ObservableObject {
         guard !flags.intersection([.command, .option, .control]).isEmpty else { return nil }
 
         var carbon: UInt32 = 0
-        var symbols = ""
-        if flags.contains(.control) { carbon |= UInt32(controlKey); symbols += "⌃" }
-        if flags.contains(.option)  { carbon |= UInt32(optionKey);  symbols += "⌥" }
-        if flags.contains(.shift)   { carbon |= UInt32(shiftKey);   symbols += "⇧" }
-        if flags.contains(.command) { carbon |= UInt32(cmdKey);     symbols += "⌘" }
+        if flags.contains(.control) { carbon |= UInt32(controlKey) }
+        if flags.contains(.option)  { carbon |= UInt32(optionKey) }
+        if flags.contains(.shift)   { carbon |= UInt32(shiftKey) }
+        if flags.contains(.command) { carbon |= UInt32(cmdKey) }
 
-        return Shortcut(keyCode: UInt32(event.keyCode), modifiers: carbon,
-                        display: symbols + keyName(event))
+        let code = UInt32(event.keyCode)
+        return Shortcut(keyCode: code, modifiers: carbon, display: symbols(carbon) + keyName(code))
     }
 
-    private static func keyName(_ event: NSEvent) -> String {
-        switch Int(event.keyCode) {
+    private static func symbols(_ carbon: UInt32) -> String {
+        var s = ""
+        if carbon & UInt32(controlKey) != 0 { s += "⌃" }
+        if carbon & UInt32(optionKey) != 0  { s += "⌥" }
+        if carbon & UInt32(shiftKey) != 0   { s += "⇧" }
+        if carbon & UInt32(cmdKey) != 0     { s += "⌘" }
+        return s
+    }
+
+    /// 단축키는 글자가 아니라 자판 위 키 자리(키 코드)로 등록되므로, 한글 입력 중에도 영문 입력 중에도 똑같이 동작한다.
+    /// 그래서 이름도 입력 언어와 상관없이 영문 자판 기준 글자(D 등)로 보여 준다.
+    private static func keyName(_ keyCode: UInt32) -> String {
+        switch Int(keyCode) {
         case kVK_Space: return "Space"
         case kVK_Return: return "↩"
         case kVK_Tab: return "⇥"
@@ -77,7 +88,24 @@ final class ShortcutStore: ObservableObject {
         case kVK_UpArrow: return "↑"
         case kVK_DownArrow: return "↓"
         default:
-            return (event.charactersIgnoringModifiers ?? "?").uppercased()
+            return asciiCharacter(keyCode)?.uppercased() ?? "?"
+        }
+    }
+
+    /// 현재 쓰는 영문 자판(한글 입력 중이어도 그 짝인 영문 자판)에서 이 키가 내는 글자
+    private static func asciiCharacter(_ keyCode: UInt32) -> String? {
+        guard let source = TISCopyCurrentASCIICapableKeyboardLayoutInputSource()?.takeRetainedValue(),
+              let ptr = TISGetInputSourceProperty(source, kTISPropertyUnicodeKeyLayoutData) else { return nil }
+        let data = Unmanaged<CFData>.fromOpaque(ptr).takeUnretainedValue() as Data
+        return data.withUnsafeBytes { raw -> String? in
+            guard let layout = raw.baseAddress?.assumingMemoryBound(to: UCKeyboardLayout.self) else { return nil }
+            var dead: UInt32 = 0
+            var chars = [UniChar](repeating: 0, count: 4)
+            var len = 0
+            let err = UCKeyTranslate(layout, UInt16(keyCode), UInt16(kUCKeyActionDisplay), 0, UInt32(LMGetKbdType()),
+                                     OptionBits(kUCKeyTranslateNoDeadKeysBit), &dead, chars.count, &len, &chars)
+            guard err == noErr, len > 0 else { return nil }
+            return String(utf16CodeUnits: chars, count: len)
         }
     }
 }

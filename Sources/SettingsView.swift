@@ -66,8 +66,10 @@ struct SettingsView: View {
                 .help("창이 숨어 있어도 공 아래에 시간이 공과 같은 색으로 보입니다")
             Toggle("메뉴 막대에 아이콘 보기", isOn: $showMenuBarIcon)
         }
-        .padding(20)
-        .frame(width: 360)
+        // 내용 폭에 맞춰 창 크기를 정해 좌우 여백을 같게 둔다
+        .padding(.horizontal, 28)
+        .padding(.vertical, 20)
+        .fixedSize()
         .onDisappear(perform: stopRecording)
     }
 

@@ -5,3 +5,8 @@ build/
 site/drafts/
 
 Distortion Wallpaper Pack by Oliur/
+
+# 앱스토어 아이콘은 커밋한다
+!AppStore/**/*.png
+Insom.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/

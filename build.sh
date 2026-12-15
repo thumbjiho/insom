@@ -30,7 +30,7 @@ cat > "$APP/Contents/Info.plist" <<'EOF'
 <dict>
     <key>CFBundleName</key><string>INSOM</string>
     <key>CFBundleDisplayName</key><string>INSOM</string>
-    <key>CFBundleIdentifier</key><string>local.jojo.insom</string>
+    <key>CFBundleIdentifier</key><string>me.umjo.insom</string>
     <key>CFBundleIconFile</key><string>AppIcon</string>
     <key>CFBundleExecutable</key><string>Insom</string>
     <key>CFBundlePackageType</key><string>APPL</string>
